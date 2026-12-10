@@ -1,8 +1,8 @@
 {
   "name": "legend-clone-studio",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "MA LEGEND's permission-based website preview and static reconstruction studio.",
+  "description": "MA LEGEND's permission-based website preview, scan-report and static reconstruction studio.",
   "engines": {
     "node": ">=20"
   },
