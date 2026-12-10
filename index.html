@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090d1c">
-  <title>LEGEND CLONE STUDIO</title>
+  <title>LEGEND CLONE STUDIO — MA LEGEND</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -14,11 +14,11 @@
   <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#"><span class="brand-mark">L</span><span>LEGEND<span class="brand-light"> STUDIO</span><small>WEB RECONSTRUCTION</small></span></a>
+      <a class="brand" href="#"><span class="brand-mark">L</span><span>LEGEND<span class="brand-light"> CLONE STUDIO</span><small>CREATED BY MA LEGEND</small></span></a>
       <div class="side-label">WORKSPACE</div>
       <button class="nav-item active" data-scroll="workspace"><span>⌘</span> New project</button>
       <button class="nav-item" data-scroll="how"><span>▦</span> How it works</button>
-      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 1.0 · Mobile friendly</small></div>
+      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 2.0 · Preview + export</small></div>
       <div class="sidebar-footer">BUILT FOR CREATORS<br><b>LEGEND MOD</b></div>
     </aside>
 
@@ -30,8 +30,8 @@
 
       <section class="hero">
         <div class="eyebrow"><span></span> WEBSITE RECONSTRUCTION WORKSPACE</div>
-        <h1>Rebuild the web.<br><em>Your way.</em></h1>
-        <p class="hero-copy">Analyze a website you own or are authorized to reproduce. Collect accessible pages and assets, then export an editable starter project.</p>
+        <h1>See it. Study it.<br><em>Rebuild it.</em></h1>
+        <p class="hero-copy">Preview a public website, inspect its accessible pages, and export a static reconstruction starter. Use only websites you own or have explicit permission to reproduce.</p>
       </section>
 
       <section class="workspace-card" id="workspace">
@@ -42,6 +42,10 @@
         <form id="clone-form">
           <label for="site-url">WEBSITE ADDRESS</label>
           <div class="url-field"><span>↗</span><input id="site-url" type="url" placeholder="https://your-website.com" required autocomplete="url"><button type="button" id="clear-url" aria-label="Clear URL">×</button></div>
+          <div class="preview-actions">
+            <button type="button" class="secondary-button" id="preview-button">Preview website here ↗</button>
+            <button type="button" class="secondary-button" id="open-source-button">Open original website ↗</button>
+          </div>
           <div class="options-grid">
             <div class="option-box">
               <label for="page-limit">PAGE LIMIT</label>
@@ -56,6 +60,11 @@
           <button class="primary-button" id="start-button" type="submit"><span>Analyze & export project</span><b>↗</b></button>
           <p class="micro-copy">Only public pages on the supplied domain are considered. Login-protected content and access controls are never bypassed.</p>
         </form>
+        <section class="preview-panel" id="preview-panel" hidden>
+          <div class="preview-head"><b>LIVE WEBSITE PREVIEW</b><span id="preview-status">Waiting for URL</span></div>
+          <iframe id="site-preview" title="Website preview" loading="lazy" referrerpolicy="no-referrer"></iframe>
+          <p class="preview-hint">Some websites block embedding. If the preview stays blank, use “Open original website”. The preview shows the live site; it is not the downloaded copy.</p>
+        </section>
         <div class="progress-area" id="progress-area" hidden>
           <div class="progress-top"><b id="progress-title">Preparing your project…</b><span class="spinner"></span></div>
           <div class="progress-track"><span></span></div>
@@ -70,8 +79,8 @@
         <article class="feature"><div class="feature-icon cyan">⌘</div><h3>Editable export</h3><p>Packages the collected files into a ZIP you can inspect and continue editing.</p></article>
       </section>
 
-      <section class="notice"><b>Good to know</b><p>This is a lightweight static-site archiver, not a pixel-perfect copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
-      <footer>LEGEND CLONE STUDIO <span>·</span> A LEGEND MOD project</footer>
+      <section class="notice"><b>Good to know</b><p>This is a static reconstruction tool, not a pixel-perfect or full backend copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
+      <footer>LEGEND CLONE STUDIO <span>·</span> CREATED BY MA LEGEND</footer>
     </main>
   </div>
   <script src="/app.js"></script>
