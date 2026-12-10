@@ -1,8 +1,8 @@
 {
   "name": "legend-clone-studio",
-  "version": "5.0.0",
+  "version": "7.1.0",
   "private": true,
-  "description": "LEGEND CLONE STUDIO V5 \u2014 responsive permission-first website analysis, static reconstruction, ZIP inspection and project intelligence by MA LEGEND.",
+  "description": "LEGEND CLONE STUDIO V7.1 \u2014 God Mode Edition: permission-first website reconstruction, local preview, source editor, quality/SEO audit and deployment workflow by MA LEGEND.",
   "engines": {
     "node": ">=20"
   },
