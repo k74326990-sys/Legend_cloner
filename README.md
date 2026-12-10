@@ -1,34 +1,26 @@
-# LEGEND CLONE STUDIO
+# LEGEND CLONE STUDIO V2 — MA LEGEND
 
-A mobile-friendly, permission-first website archiver starter for Vercel.
+Created by **MA LEGEND**.
 
 ## Deploy
+1. Extract this ZIP.
+2. Upload the contents of `legend-clone-studio` to your GitHub repository root (do not upload an extra nested folder).
+3. Commit the changes and wait for Vercel to deploy.
+4. Confirm `/api/clone` returns `{"error":"Use POST."}` when opened with a normal browser GET request.
 
-1. Upload this folder to a new GitHub repository.
-2. Import the repository into Vercel.
-3. Vercel detects the project automatically. No build command is required.
-4. Deploy, then open the generated Vercel URL.
+## Features
+- Live original-site preview in an embedded frame when the target site permits framing.
+- Button to open the original website in a new tab if framing is blocked.
+- Permission-confirmed same-domain HTML page discovery (up to 12 pages).
+- Best-effort public asset collection: images, stylesheets, scripts, fonts, icons, media, srcset and limited CSS `url()` assets.
+- ZIP export with README and MA LEGEND creator credit.
+- Mobile responsive interface and text-selection/context-menu suppression (form controls remain selectable).
 
-## Use
+## Important technical limits
+The preview is a live iframe, not a local rendering of the exported archive. Some sites send `X-Frame-Options` or restrictive Content-Security-Policy headers that prevent embedding.
+The exporter is a static archiver, not a full browser automation engine. It does not execute a browser to capture post-JavaScript DOM, and it cannot recreate server-side code, databases, private/login-only areas, protected APIs, payment processing, or backend-dependent interactions. A complete pixel-perfect or fully functional copy cannot be guaranteed. Some external/CDN assets and dynamic content may remain unavailable.
+For full browser-rendered captures, deploy a separate authorized browser-rendering service (for example a controlled Playwright worker) and connect it securely; this Vercel-only build does not include that external service.
 
-1. Enter a public website URL that you own or have permission to archive.
-2. Choose a page limit.
-3. Confirm the permission statement.
-4. Select **Analyze & export project**.
-5. The browser downloads a ZIP containing accessible same-domain HTML snapshots and supported same-domain assets.
-
-## Important limitations
-
-This first version is a lightweight static archiver. It does not run a full browser engine, so JavaScript-rendered pages may be incomplete. It does not copy login-protected areas, bypass access controls, reproduce backend databases, or guarantee functional forms. Some CSS asset references, external assets, `srcset`, and dynamic behavior need manual reconstruction.
-
-Use only on sites you own or have explicit permission to archive and reproduce. Respect copyright, trademarks, licenses, privacy and site terms. The permission checkbox is a user confirmation, not a legal verification mechanism.
-
-## Technical notes
-
-- Frontend: HTML, CSS, vanilla JavaScript
-- API: Vercel Node.js function
-- Parsing: Cheerio
-- ZIP: JSZip
-- Same-domain page crawl, capped at 12 pages
-- Asset download capped at 35 assets and 2 MB each
-- Basic private-network URL protections are included; this is not a substitute for a hardened production crawler.
+## Security and permission
+Only archive websites you own or have explicit permission to reproduce. Do not bypass access controls, collect credentials, impersonate third parties, or copy private data. The permission checkbox is a user declaration, not independent legal verification.
+The API blocks common private-network destinations and limits pages, asset count, asset size, total asset bytes and request time. This is a starter implementation and should receive a professional security review before public high-volume use.
