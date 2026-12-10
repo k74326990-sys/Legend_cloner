@@ -21,7 +21,8 @@ document.getElementById("preview-button").addEventListener("click", () => {
   try {
     const target = getTarget(); previewPanel.hidden = false;
     previewStatus.textContent = "Loading live website…"; previewFrame.src = target.href;
-    previewFrame.onload = () => { previewStatus.textContent = "Loaded if embedding is allowed"; };
+    previewFrame.onload = () => { previewStatus.textContent = "Frame loaded — site may still block display"; };
+    previewStatus.textContent = "If blank, the source blocks embedding. Open original or inspect the exported copy below.";
   } catch (error) { alert(error.message || "Enter a valid URL first."); }
 });
 document.getElementById("open-source-button").addEventListener("click", () => {
@@ -52,6 +53,7 @@ form.addEventListener("submit", async event => {
       apiReferences: Number(response.headers.get("X-Legend-Api-References") || 0)
     };
     const blob=await response.blob(); if(!blob.size) throw new Error("The server returned an empty archive.");
+    try { await inspectArchive(blob); } catch (inspectError) { console.warn("ZIP inspector unavailable:", inspectError); }
     const disposition=response.headers.get("Content-Disposition")||"";
     const match=disposition.match(/filename="?([^"]+)"?/i);
     const link=document.createElement("a"), objectUrl=URL.createObjectURL(blob);
@@ -89,5 +91,66 @@ function renderHistory(){
     card.append(title,meta,date);host.append(card);
   });
 }
-document.getElementById("clear-history")?.addEventListener("click",()=>{try{localStorage.removeItem(HISTORY_KEY)}catch{}renderHistory()});
+document.getElementById("clear-history")?.addEventListener("click",()=>{if(document.getElementById("setting-confirm")?.checked && !confirm("Clear local scan history on this device?"))return;try{localStorage.removeItem(HISTORY_KEY)}catch{}renderHistory()});
 renderHistory();
+
+
+// V5: local ZIP inspector. The archive is parsed in-browser; no ZIP contents are uploaded elsewhere.
+let activeArchive = null;
+const fileList = document.getElementById("file-list");
+const pageSelect = document.getElementById("page-select");
+const sourceView = document.getElementById("source-view");
+const inspectorMeta = document.getElementById("inspector-meta");
+async function inspectArchive(blob) {
+  if (!window.JSZip) throw new Error("ZIP inspector could not load. Check your connection and reload the studio.");
+  activeArchive = await JSZip.loadAsync(blob);
+  renderArchive();
+  document.getElementById("inspector-panel").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderArchive(){
+  if(!activeArchive)return;
+  const names=Object.keys(activeArchive.files).filter(n=>!activeArchive.files[n].dir).sort();
+  const pages=names.filter(n=>/\.html?$/i.test(n));
+  pageSelect.replaceChildren();
+  const opt=document.createElement("option");opt.value="";opt.textContent=pages.length?`${pages.length} HTML pages found`:"No HTML pages found";pageSelect.append(opt);
+  pages.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;pageSelect.append(o)});
+  fileList.replaceChildren();
+  names.slice(0,400).forEach(name=>{const b=document.createElement("button");b.type="button";b.className="file-row";b.textContent=name;b.addEventListener("click",()=>showSource(name));fileList.append(b)});
+  inspectorMeta.textContent=`${names.length} files · ${pages.length} HTML pages · ${names.filter(n=>/\.css$/i.test(n)).length} stylesheets · ${names.filter(n=>/\.js$/i.test(n)).length} scripts · ${names.filter(n=>/\.(png|jpe?g|gif|webp|svg|ico)$/i.test(n)).length} images/icons`;
+  if(pages[0]){pageSelect.value=pages[0];showSource(pages[0]);}
+}
+async function showSource(name){
+  if(!activeArchive?.files[name])return;
+  const file=activeArchive.files[name];
+  const text=await file.async("text");
+  sourceView.textContent=text.slice(0,180000)+(text.length>180000?"\n\n… source truncated in viewer …":"");
+  pageSelect.value=/\.html?$/i.test(name)?name:"";
+}
+pageSelect?.addEventListener("change",()=>{if(pageSelect.value)showSource(pageSelect.value)});
+document.getElementById("refresh-inspector")?.addEventListener("click",renderArchive);
+document.getElementById("zip-input")?.addEventListener("change",async e=>{const f=e.target.files?.[0];if(!f)return;try{await inspectArchive(f)}catch(err){alert(err.message||"Unable to read ZIP.")}});
+
+// Light/dark themes, saved locally.
+const themeButton=document.getElementById("theme-toggle");
+function applyTheme(theme){document.body.dataset.theme=theme;themeButton.textContent=theme==="dark"?"☀ Light mode":"☾ Dark mode";try{localStorage.setItem("legendCloneTheme",theme)}catch{}}
+applyTheme((()=>{try{return localStorage.getItem("legendCloneTheme")==="dark"?"dark":"light"}catch{return "light"}})());
+themeButton?.addEventListener("click",()=>applyTheme(document.body.dataset.theme==="dark"?"light":"dark"));
+// Device-local display preferences.
+const motionSetting=document.getElementById("setting-motion"), compactSetting=document.getElementById("setting-compact");
+function applyPrefs(){document.body.classList.toggle("motion-off",!motionSetting.checked);document.body.classList.toggle("compact-ui",compactSetting.checked);try{localStorage.setItem("legendClonePrefs",JSON.stringify({motion:motionSetting.checked,compact:compactSetting.checked}))}catch{}}
+try{const p=JSON.parse(localStorage.getItem("legendClonePrefs")||"{}");if(typeof p.motion==="boolean")motionSetting.checked=p.motion;if(typeof p.compact==="boolean")compactSetting.checked=p.compact}catch{}
+motionSetting?.addEventListener("change",applyPrefs);compactSetting?.addEventListener("change",applyPrefs);applyPrefs();
+
+
+// Ultimate Command Center: metrics are derived only from this browser's saved history.
+function refreshCommandCenter(){
+  let rows=[];try{rows=JSON.parse(localStorage.getItem(HISTORY_KEY)||"[]")}catch{}
+  const put=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
+  put("cc-projects",rows.length);
+  put("cc-success",rows.filter(x=>x&&((x.status==="success")||x.downloaded||x.pages||x.pageCount)).length);
+  const latest=rows[0];put("cc-last",latest?(latest.date||latest.createdAt||latest.url||"Recorded") .toString().slice(0,24):"—");
+  const log=document.getElementById("cc-activity");if(log){log.replaceChildren();if(!rows.length){const p=document.createElement("p");p.className="empty-history";p.textContent="No local activity yet.";log.append(p)}else rows.slice(0,5).forEach(item=>{const p=document.createElement("p");p.className="history-note";p.textContent=[item.url||item.domain||"Website project",item.date||item.createdAt||"Saved activity"].filter(Boolean).join(" · ");log.append(p)})}
+}
+refreshCommandCenter();
+const historyClear=document.getElementById("clear-history");historyClear?.addEventListener("click",()=>setTimeout(refreshCommandCenter,0));
+const originalSaveHistory=saveHistory;saveHistory=function(item){originalSaveHistory(item);refreshCommandCenter()};
