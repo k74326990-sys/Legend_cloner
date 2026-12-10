@@ -71,10 +71,15 @@
           <iframe id="site-preview" title="Website preview" loading="lazy" referrerpolicy="no-referrer"></iframe>
           <p class="preview-hint">Some websites block embedding. If the preview stays blank, use “Open original website”. The preview shows the live site; it is not the downloaded copy.</p>
         </section>
-        <div class="progress-area" id="progress-area" hidden>
-          <div class="progress-top"><b id="progress-title">Preparing your project…</b><span class="spinner"></span></div>
+        <div class="progress-area scan-console" id="progress-area" hidden>
+          <div class="progress-top"><b id="progress-title">Initializing scan engine…</b><span class="scan-live"><i></i> LIVE</span></div>
+          <div class="scan-console-head"><span>LEGEND // SCAN TERMINAL</span><span id="scan-elapsed">00:00</span></div>
+          <div class="scan-terminal" id="scan-terminal" role="log" aria-live="polite" aria-label="Website scan activity">
+            <div class="terminal-line system"><span>[SYSTEM]</span> Secure scan session initialized.</div>
+          </div>
+          <div class="scan-progress-meta"><span id="progress-message">Waiting for scan engine…</span><b id="scan-phase">CONNECTING</b></div>
           <div class="progress-track"><span></span></div>
-          <p id="progress-message">This can take a little while. Keep this page open.</p>
+          <p class="scan-footnote">Live activity messages are shown here. Detected file totals are reported from the completed scan response.</p>
         </div>
         <div class="result" id="result" hidden></div>
       </section>
