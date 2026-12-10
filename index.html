@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#090d1c">
+  <meta name="theme-color" content="#eaf2ff">
+  <meta name="description" content="LEGEND CLONE STUDIO — permission-first website analysis and static reconstruction by MA LEGEND.">
   <title>LEGEND CLONE STUDIO — MA LEGEND</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,14 +21,17 @@
       <button class="nav-item" data-scroll="how"><span>▦</span> Features</button>
       <button class="nav-item" data-scroll="intelligence-panel"><span>⌁</span> API Tools</button>
       <button class="nav-item" data-scroll="history-panel"><span>▤</span> Projects</button>
-      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 3.0 · Scanner + protection</small></div>
+      <button class="nav-item" data-scroll="inspector-panel"><span>⌕</span> Inspector</button>
+      <button class="nav-item" data-scroll="command-center"><span>⌘</span> Command Center</button>
+      <button class="nav-item" data-scroll="settings-panel"><span>⚙</span> Settings</button>
+      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 5.0 · Ultimate Command Center</small></div>
       <div class="sidebar-footer">BUILT FOR CREATORS<br><b>LEGEND MOD</b></div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div class="breadcrumb">Workspace <span>/</span> <b>New project</b></div>
-        <div class="top-status"><span class="live-dot"></span> READY</div>
+        <div class="top-actions"><button class="secondary-button theme-toggle" id="theme-toggle" type="button">☾ Dark mode</button><div class="top-status"><span class="live-dot"></span> READY</div></div>
       </header>
 
       <section class="hero">
@@ -98,10 +102,36 @@
         <div id="history-list" class="history-list"><p class="empty-history">No scans saved yet.</p></div>
       </section>
 
+      <section class="history-card inspector-card" id="inspector-panel">
+        <div class="history-heading"><div><div class="step-label">03 / PROJECT INSPECTOR</div><h2>Clone explorer</h2></div><span class="secure-pill">Local ZIP analysis</span></div>
+        <p class="history-note">After an export, inspect the HTML pages and project files found in the ZIP. Select a page to view its source. This is a static source preview; browser-only rendering cannot reproduce server-side features.</p>
+        <div class="inspector-toolbar"><label class="secondary-button file-picker" for="zip-input">Open existing ZIP</label><input id="zip-input" type="file" accept=".zip,application/zip" hidden><select id="page-select" aria-label="Select exported page"><option value="">No project loaded</option></select><button class="secondary-button" id="refresh-inspector" type="button">Refresh list</button></div>
+        <div class="inspector-grid"><div class="file-list" id="file-list"><p class="empty-history">Run a scan or open a ZIP to inspect files.</p></div><pre class="source-view" id="source-view">Your selected file's source will appear here.</pre></div>
+        <div class="inspector-meta" id="inspector-meta">No archive loaded.</div>
+      </section>
+      <section class="history-card command-center" id="command-center">
+        <div class="history-heading"><div><div class="step-label">05 / MA LEGEND CONTROL ROOM</div><h2>Ultimate Command Center</h2></div><span class="secure-pill">Local dashboard</span></div>
+        <p class="history-note">A unified overview of projects and scan activity saved in this browser. These are device-local metrics, not live server or Vercel health monitoring.</p>
+        <div class="command-metrics">
+          <article class="command-metric"><span>PROJECTS IN HISTORY</span><strong id="cc-projects">0</strong><small>Saved on this device</small></article>
+          <article class="command-metric"><span>SUCCESSFUL EXPORTS</span><strong id="cc-success">0</strong><small>Recorded exports</small></article>
+          <article class="command-metric"><span>LAST ACTIVITY</span><strong id="cc-last">—</strong><small>From local history</small></article>
+          <article class="command-metric"><span>STUDIO VERSION</span><strong>V5</strong><small>Ultimate Edition</small></article>
+        </div>
+        <div class="command-actions"><button class="secondary-button" type="button" data-scroll="workspace">＋ New project</button><button class="secondary-button" type="button" data-scroll="history-panel">View project history</button><button class="secondary-button" type="button" data-scroll="inspector-panel">Open ZIP inspector</button><button class="secondary-button" type="button" data-scroll="intelligence-panel">Site intelligence</button></div>
+        <div class="command-log"><b>Activity overview</b><div id="cc-activity" class="history-list"><p class="empty-history">No local activity yet.</p></div></div>
+        <p class="micro-copy">This is not an authenticated admin console. For a genuinely private multi-user admin panel, add server-side authentication and database-backed roles before exposing admin controls publicly.</p>
+      </section>
+      <section class="history-card" id="settings-panel">
+        <div class="history-heading"><div><div class="step-label">04 / PREFERENCES</div><h2>Studio settings</h2></div><span class="secure-pill">This device only</span></div>
+        <div class="settings-grid"><label><input type="checkbox" id="setting-motion" checked> Enable interface motion</label><label><input type="checkbox" id="setting-compact"> Compact dashboard spacing</label><label><input type="checkbox" id="setting-confirm" checked> Confirm before clearing history</label></div>
+        <p class="history-note">Preferences and recent scan metadata stay in this browser. This is a local preferences panel, not a server-authenticated multi-user admin system.</p>
+      </section>
       <section class="notice"><b>Protection & limitations</b><p>V3 blocks attempts to archive the studio's own deployment hostname, supports an optional protected-domain list, and adds a basic per-instance rate limit. This raises the barrier against casual misuse but cannot stop someone from copying public frontend files with other tools. Never put secret keys in browser code. This is a static reconstruction tool, not a pixel-perfect or full backend copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
       <footer>LEGEND CLONE STUDIO <span>·</span> CREATED BY MA LEGEND</footer>
     </main>
   </div>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
