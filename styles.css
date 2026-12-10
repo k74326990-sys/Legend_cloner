@@ -11,3 +11,14 @@ input, textarea, select, [contenteditable="true"] { -webkit-user-select:text; us
 .preview-panel iframe{display:block;width:100%;height:min(68vh,620px);min-height:340px;border:1px solid rgba(147,169,236,.18);border-radius:9px;background:#fff}
 .preview-hint{font-size:10px;line-height:1.6;color:#8794b2;margin:10px 2px 0}
 @media(max-width:560px){.preview-actions{display:grid;grid-template-columns:1fr}.preview-panel{padding:9px}.preview-panel iframe{height:62vh;min-height:300px}}
+/* V3 scan report + local history */
+.history-card{margin-top:18px;padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(15,22,43,.66)}
+.history-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.history-heading h2{font-size:20px}
+.history-note,.empty-history{font-size:10px;line-height:1.6;color:#8794b2}
+.history-list{display:grid;gap:8px;margin-top:12px}
+.history-item{display:grid;grid-template-columns:1fr auto;gap:5px 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:rgba(5,10,25,.35);min-width:0}
+.history-item b{font-size:11px;overflow-wrap:anywhere}
+.history-item span{font-size:10px;color:#aab7d5;text-align:right}
+.history-item small{grid-column:1/-1;font-size:9px;color:#7180a0}
+@media(max-width:560px){.history-card{padding:17px 13px}.history-item{grid-template-columns:1fr}.history-item span{text-align:left}.history-item small{grid-column:auto}}
