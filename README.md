@@ -1,9 +1,9 @@
-# LEGEND CLONE STUDIO — V3
+# LEGEND CLONE STUDIO — V5
 Created by **MA LEGEND**.
 
 A permission-first website preview and static reconstruction starter. Use it only for websites you own or have explicit authorization to reproduce.
 
-## V3 features
+## V5 features
 - Live original-site preview (subject to the target site's iframe policy).
 - Static same-domain page discovery and ZIP export.
 - Supported image, stylesheet, script, font, icon, media and responsive-image collection.
@@ -32,3 +32,20 @@ The API uses SSRF checks, redirect revalidation, size/count caps, timeouts, and 
 
 ## LEGEND CODE ANALYZER (passive)
 The export includes `API-INTELLIGENCE-REPORT.json`, which records API/GraphQL-like references detected in publicly delivered HTML and JavaScript, with the source file where each reference appeared. This is static pattern detection only: it does not call endpoints, bypass authentication, recover private backend code, or reveal server-side secrets. Detected references may be incomplete or inactive.
+
+
+V5 FEATURES
+- Light Crystal and Dark Glass themes (saved locally)
+- Responsive desktop, tablet and mobile dashboard
+- Original live preview with explicit iframe-blocking limitation
+- In-browser ZIP file explorer and HTML source inspector
+- Project manifest and passive API reference report in each export
+- Device-local scan history and display preferences
+
+ZIP inspection uses JSZip from jsDelivr CDN. If that CDN is unavailable, the normal server-side ZIP export still works, but the in-browser inspector will ask you to reconnect and reload.
+
+
+V5.1 ULTIMATE COMMAND CENTER
+- Adds a unified command-center overview with local project metrics, recent activity and navigation shortcuts.
+- Metrics are derived from browser-local scan history only; they do not represent live server health.
+- This is not an authenticated admin console. Configure server-side authentication and roles before adding private admin operations.
