@@ -1,26 +1,34 @@
-# LEGEND CLONE STUDIO V2 — MA LEGEND
-
+# LEGEND CLONE STUDIO — V3
 Created by **MA LEGEND**.
 
+A permission-first website preview and static reconstruction starter. Use it only for websites you own or have explicit authorization to reproduce.
+
+## V3 features
+- Live original-site preview (subject to the target site's iframe policy).
+- Static same-domain page discovery and ZIP export.
+- Supported image, stylesheet, script, font, icon, media and responsive-image collection.
+- Scan summary in the dashboard and ZIP README: pages, assets, bytes, and skipped/failed asset requests.
+- Local-only scan history stored in the current browser/device.
+- Blocks requests targeting the studio's own request hostname, plus optional protected domains.
+- Basic per-instance rate limiting.
+- Dashboard text selection disabled except form controls.
+
 ## Deploy
-1. Extract this ZIP.
-2. Upload the contents of `legend-clone-studio` to your GitHub repository root (do not upload an extra nested folder).
-3. Commit the changes and wait for Vercel to deploy.
-4. Confirm `/api/clone` returns `{"error":"Use POST."}` when opened with a normal browser GET request.
+1. Upload/replace the project files in your GitHub repository.
+2. Ensure Vercel uses the correct repository and production branch.
+3. Deploy the latest commit to Production.
+4. Optional: in Vercel → Settings → Environment Variables, add `LEGEND_PROTECTED_DOMAINS` with comma-separated hostnames you own and want this tool to refuse to archive, e.g. `legend-cloner.vercel.app,legendmod.net,www.legendmod.net`. Redeploy after adding it.
 
-## Features
-- Live original-site preview in an embedded frame when the target site permits framing.
-- Button to open the original website in a new tab if framing is blocked.
-- Permission-confirmed same-domain HTML page discovery (up to 12 pages).
-- Best-effort public asset collection: images, stylesheets, scripts, fonts, icons, media, srcset and limited CSS `url()` assets.
-- ZIP export with README and MA LEGEND creator credit.
-- Mobile responsive interface and text-selection/context-menu suppression (form controls remain selectable).
+The current deployment hostname is blocked automatically when requests are made to that hostname. Add any other owned domains to `LEGEND_PROTECTED_DOMAINS`.
 
-## Important technical limits
-The preview is a live iframe, not a local rendering of the exported archive. Some sites send `X-Frame-Options` or restrictive Content-Security-Policy headers that prevent embedding.
-The exporter is a static archiver, not a full browser automation engine. It does not execute a browser to capture post-JavaScript DOM, and it cannot recreate server-side code, databases, private/login-only areas, protected APIs, payment processing, or backend-dependent interactions. A complete pixel-perfect or fully functional copy cannot be guaranteed. Some external/CDN assets and dynamic content may remain unavailable.
-For full browser-rendered captures, deploy a separate authorized browser-rendering service (for example a controlled Playwright worker) and connect it securely; this Vercel-only build does not include that external service.
+## Important security note
+The protection is a deterrent inside this tool, not a guarantee against copying. Public frontend HTML/CSS/JS must be delivered to browsers and can be inspected or downloaded by other tools. Do not store secrets, API keys, private source code, or credentials in frontend files. For stronger protection, keep valuable logic server-side, use authentication for private features, and avoid exposing private content publicly. Basic in-memory rate limiting can reset when serverless instances restart and is not a substitute for a shared rate-limit service.
 
-## Security and permission
-Only archive websites you own or have explicit permission to reproduce. Do not bypass access controls, collect credentials, impersonate third parties, or copy private data. The permission checkbox is a user declaration, not independent legal verification.
-The API blocks common private-network destinations and limits pages, asset count, asset size, total asset bytes and request time. This is a starter implementation and should receive a professional security review before public high-volume use.
+## Known limitations
+This is still a best-effort static archive, not a full browser-rendered clone. It does not execute the target site's JavaScript to capture the final rendered DOM and does not copy backend code, databases, authentication, private pages, protected APIs, payment systems, or server-side functionality. Dynamic routes, lazy-loaded content, third-party resources, complex CSS, and forms may need manual reconstruction. Live preview may be blocked by the target site's iframe policy.
+
+The API uses SSRF checks, redirect revalidation, size/count caps, timeouts, and a basic request limit. Review and test before public high-volume use.
+
+
+## LEGEND CODE ANALYZER (passive)
+The export includes `API-INTELLIGENCE-REPORT.json`, which records API/GraphQL-like references detected in publicly delivered HTML and JavaScript, with the source file where each reference appeared. This is static pattern detection only: it does not call endpoints, bypass authentication, recover private backend code, or reveal server-side secrets. Detected references may be incomplete or inactive.
