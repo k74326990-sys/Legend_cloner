@@ -18,7 +18,7 @@
       <div class="side-label">WORKSPACE</div>
       <button class="nav-item active" data-scroll="workspace"><span>⌘</span> New project</button>
       <button class="nav-item" data-scroll="how"><span>▦</span> How it works</button>
-      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 2.0 · Preview + export</small></div>
+      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 3.0 · Scanner + protection</small></div>
       <div class="sidebar-footer">BUILT FOR CREATORS<br><b>LEGEND MOD</b></div>
     </aside>
 
@@ -75,11 +75,28 @@
 
       <section class="feature-grid" id="how">
         <article class="feature"><div class="feature-icon blue">⌕</div><h3>Page discovery</h3><p>Finds same-domain links from accessible pages within your selected page limit.</p></article>
-        <article class="feature"><div class="feature-icon violet">▧</div><h3>Asset collection</h3><p>Copies supported same-domain images, stylesheets, scripts and common assets.</p></article>
-        <article class="feature"><div class="feature-icon cyan">⌘</div><h3>Editable export</h3><p>Packages the collected files into a ZIP you can inspect and continue editing.</p></article>
+        <article class="feature"><div class="feature-icon violet">▧</div><h3>Asset collection</h3><p>Collects supported images, stylesheets, scripts, fonts, icons and common media.</p></article>
+        <article class="feature"><div class="feature-icon cyan">⌘</div><h3>Scan report</h3><p>Shows saved page and asset counts, skipped requests and asset size after each export.</p></article>
+        <article class="feature"><div class="feature-icon violet">⌁</div><h3>API intelligence</h3><p>Finds public API and GraphQL references in delivered source code without probing private services.</p></article>
+      </section>
+      <section class="history-card" id="intelligence-panel">
+        <div class="history-heading"><div><div class="step-label">LIVE SCAN INSIGHTS</div><h2>Website intelligence</h2></div><span class="secure-pill">Passive analysis</span></div>
+        <p class="history-note">The scanner can identify API and GraphQL references visible in public HTML/JavaScript, technology clues, page structure and linked assets. It does not call private endpoints, extract secrets, or bypass authentication.</p>
+        <div class="options-grid intelligence-grid">
+          <div class="option-box"><label>API REFERENCES</label><strong id="api-count">—</strong><small>Found in public source</small></div>
+          <div class="option-box"><label>HTML PAGES</label><strong id="intel-pages">—</strong><small>Accessible pages saved</small></div>
+          <div class="option-box"><label>PUBLIC ASSETS</label><strong id="intel-assets">—</strong><small>Files collected</small></div>
+          <div class="option-box"><label>SCAN MODE</label><strong>Passive</strong><small>No endpoint probing</small></div>
+        </div>
+        <p class="micro-copy">Detailed references and their source-file locations are included in API-INTELLIGENCE-REPORT.json inside the ZIP. Detection does not guarantee an endpoint is active.</p>
+      </section>
+      <section class="history-card" id="history-panel">
+        <div class="history-heading"><div><div class="step-label">02 / LOCAL LOG</div><h2>Recent scan history</h2></div><button type="button" class="secondary-button" id="clear-history">Clear history</button></div>
+        <p class="history-note">History is stored only in this browser on this device. It does not upload your project URLs to our server.</p>
+        <div id="history-list" class="history-list"><p class="empty-history">No scans saved yet.</p></div>
       </section>
 
-      <section class="notice"><b>Good to know</b><p>This is a static reconstruction tool, not a pixel-perfect or full backend copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
+      <section class="notice"><b>Protection & limitations</b><p>V3 blocks attempts to archive the studio's own deployment hostname, supports an optional protected-domain list, and adds a basic per-instance rate limit. This raises the barrier against casual misuse but cannot stop someone from copying public frontend files with other tools. Never put secret keys in browser code. This is a static reconstruction tool, not a pixel-perfect or full backend copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
       <footer>LEGEND CLONE STUDIO <span>·</span> CREATED BY MA LEGEND</footer>
     </main>
   </div>
