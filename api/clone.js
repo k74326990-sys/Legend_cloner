@@ -8,6 +8,24 @@ const MAX_ASSET_BYTES = 3 * 1024 * 1024;
 const MAX_TOTAL_ASSETS = 70;
 const MAX_TOTAL_BYTES = 24 * 1024 * 1024;
 const TIMEOUT_MS = 10000;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+const RATE_MAX = 5;
+const requestHits = new Map();
+
+function isProtectedHost(host, requestHost) {
+  const protectedHosts = new Set([
+    (requestHost || "").split(":")[0].toLowerCase(),
+    ...String(process.env.LEGEND_PROTECTED_DOMAINS || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean)
+  ]);
+  return protectedHosts.has(host.toLowerCase());
+}
+function rateLimited(ip) {
+  const now = Date.now();
+  const hits = (requestHits.get(ip) || []).filter(t => now - t < RATE_WINDOW_MS);
+  if (hits.length >= RATE_MAX) { requestHits.set(ip, hits); return true; }
+  hits.push(now); requestHits.set(ip, hits);
+  return false;
+}
 
 function private4(ip) {
   const p=ip.split(".").map(Number);
@@ -65,18 +83,49 @@ function localAssetPath(raw) {
 function rel(fromFile,toFile){return path.relative(path.dirname(fromFile),toFile)||path.basename(toFile);}
 function htmlType(t){return /text\/html|application\/xhtml\+xml/i.test(t||"");}
 function assetType(t){return /^(image\/|font\/|text\/css|application\/javascript|text\/javascript|application\/font|application\/octet-stream|audio\/|video\/)/i.test(t||"");}
+// Passive source inspection only: never calls discovered endpoints or bypasses auth.
+function inspectApiReferences(source, sourceFile, findings) {
+  if (!source || findings.size >= 250) return;
+  const patterns = [
+    /(?:fetch|axios\.(?:get|post|put|patch|delete)|\$\.ajax)\s*\(\s*[`'"]([^`'"]{1,300})/gi,
+    /(?:url|endpoint|baseURL|graphqlEndpoint)\s*[:=]\s*[`'"]([^`'"]{1,300})/gi,
+    /["'`]((?:https?:\/\/)[^"'`\s]{1,300})["'`]/gi,
+    /["'`]((?:\/api\/|\/graphql\b|\/v[0-9]+\/)[^"'`\s]{0,220})["'`]/gi
+  ];
+  for (const re of patterns) {
+    let m;
+    while ((m = re.exec(source)) && findings.size < 250) {
+      let value = String(m[1] || "").trim();
+      if (!value || value.startsWith("data:") || /(?:token|secret|password|authorization|apikey)=/i.test(value)) continue;
+      // Keep only URL-like references; discard dynamic template expressions.
+      if (/[${}]/.test(value)) continue;
+      try {
+        const absolute = new URL(value, "https://placeholder.invalid");
+        if (absolute.hostname === "placeholder.invalid" && !/^\/(?:api\/|graphql|v[0-9]+\/)/i.test(value)) continue;
+        const key = value.slice(0, 300);
+        if (!findings.has(key)) findings.set(key, { reference: key, source: sourceFile, type: /graphql/i.test(key) ? "GraphQL reference" : "HTTP/API reference", verification: "Detected in public source; not actively tested" });
+      } catch {}
+    }
+  }
+}
 
 module.exports=async function handler(req,res){
   if(req.method!=="POST")return res.status(405).json({error:"Use POST."});
   try{
+    const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
+    const ip = forwarded || req.socket?.remoteAddress || "unknown";
+    if (rateLimited(ip)) return res.status(429).json({error:"Rate limit reached. Please try again later."});
     const {url,maxPages=8}=req.body||{};
     if(typeof url!=="string"||url.length>2048)return res.status(400).json({error:"A valid website URL is required."});
-    const start=await checkUrl(url), origin=start.origin;
+    const start=await checkUrl(url);
+    if (isProtectedHost(start.hostname, req.headers.host)) return res.status(403).json({error:"This LEGEND CLONE STUDIO website is protected and cannot be archived through this tool."});
+    const origin=start.origin;
     const pageLimit=Math.min(12,Math.max(1,Number(maxPages)||8));
     const zip=new JSZip(), queue=[start.href], visited=new Set(), savedAssets=new Map();
-    let assetBytes=0, assetCount=0;
+    let assetBytes=0, assetCount=0, failedAssets=0;
+    const apiFindings = new Map();
     async function saveAsset(raw, depth=0){
-      let u;try{u=await checkUrl(raw);}catch{return null;}
+      let u;try{u=await checkUrl(raw);}catch{failedAssets++;return null;}
       if(savedAssets.has(u.href))return savedAssets.get(u.href);
       if(assetCount>=MAX_TOTAL_ASSETS||assetBytes>=MAX_TOTAL_BYTES||depth>2)return null;
       try{
@@ -87,6 +136,7 @@ module.exports=async function handler(req,res){
         if(!buf.length||buf.length>MAX_ASSET_BYTES||assetBytes+buf.length>MAX_TOTAL_BYTES)return null;
         let output=buf;
         const file=localAssetPath(u.href);
+        if (/javascript|ecmascript/i.test(type) || /\.m?js$/i.test(u.pathname)) inspectApiReferences(buf.toString("utf8"), u.pathname, apiFindings);
         if(type==="text/css"||u.pathname.toLowerCase().endsWith(".css")){
           let css=buf.toString("utf8");
           const matches=[...css.matchAll(/url\(\s*(['"]?)(?!data:|#)([^)'"]+)\1\s*\)/gi)];
@@ -102,13 +152,14 @@ module.exports=async function handler(req,res){
         }
         zip.file(file,output);savedAssets.set(u.href,file);assetCount++;assetBytes+=buf.length;
         return file;
-      }catch{return null;}
+      }catch{failedAssets++;return null;}
     }
     while(queue.length&&visited.size<pageLimit){
       const pageUrl=queue.shift();if(visited.has(pageUrl))continue;visited.add(pageUrl);
       let r;try{r=await fetchSafe(pageUrl);}catch{continue;}
       if(!r.ok||!htmlType(r.headers.get("content-type")))continue;
       const raw=await r.text();if(raw.length>3_000_000)continue;
+      inspectApiReferences(raw, new URL(pageUrl).pathname, apiFindings);
       const $=cheerio.load(raw);const pageFile=cleanPath(pageUrl);
       const pageDir=path.dirname(pageFile);
       $("base").remove();
@@ -156,12 +207,13 @@ module.exports=async function handler(req,res){
       zip.file(pageFile,$.html());
     }
     if(!Object.keys(zip.files).length)return res.status(422).json({error:"No accessible HTML pages were found. Check the URL and public access."});
-    const readme=`LEGEND CLONE STUDIO V2 — CREATED BY MA LEGEND
+    const readme=`LEGEND CLONE STUDIO V3 — CREATED BY MA LEGEND
 
 Source: ${start.href}
 HTML pages saved: ${Object.keys(zip.files).filter(x=>x.endsWith(".html")).length}
 Assets saved: ${assetCount}
 Asset bytes: ${assetBytes}
+Asset fetches skipped or failed: ${failedAssets}
 
 WHAT THIS EXPORT INCLUDES
 - Accessible same-domain HTML pages (up to ${pageLimit})
@@ -179,11 +231,30 @@ No tool can guarantee that every website element can be copied or made functiona
 
 Use only sites you own or have explicit permission to reproduce. Respect copyright, licenses, privacy and terms.`;
     zip.file("README.txt",readme);
+    zip.file("API-INTELLIGENCE-REPORT.json", JSON.stringify({
+      title: "LEGEND CODE ANALYZER — Passive API Reference Report",
+      source: start.href,
+      generatedAt: new Date().toISOString(),
+      mode: "passive-source-inspection",
+      endpointsDetected: apiFindings.size,
+      references: [...apiFindings.values()],
+      limitations: [
+        "References are patterns found in publicly delivered HTML/JavaScript, not proof that an endpoint is live.",
+        "No endpoint is called, fuzzed, authenticated against, or tested for vulnerabilities.",
+        "Private server routes, hidden backend code, secrets, and authenticated APIs cannot be recovered from a public URL.",
+        "Some references may be incomplete, dynamic, deprecated, or false positives."
+      ]
+    }, null, 2));
     const output=await zip.generateAsync({type:"nodebuffer",compression:"DEFLATE",compressionOptions:{level:5}});
     const filename=`legend-clone-${start.hostname.replace(/[^a-z0-9.-]/gi,"-")}.zip`;
     res.setHeader("Content-Type","application/zip");
     res.setHeader("Content-Disposition",`attachment; filename="${filename}"`);
     res.setHeader("Cache-Control","no-store");
+    res.setHeader("X-Legend-Pages", String(Object.keys(zip.files).filter(x=>x.endsWith(".html")).length));
+    res.setHeader("X-Legend-Assets", String(assetCount));
+    res.setHeader("X-Legend-Failed-Assets", String(failedAssets));
+    res.setHeader("X-Legend-Bytes", String(assetBytes));
+    res.setHeader("X-Legend-Api-References", String(apiFindings.size));
     return res.status(200).send(output);
   }catch(error){return res.status(400).json({error:error.message||"Unable to create the archive."});}
 };
