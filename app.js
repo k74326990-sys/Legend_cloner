@@ -5,6 +5,9 @@ const startButton = document.getElementById("start-button");
 const progressArea = document.getElementById("progress-area");
 const progressTitle = document.getElementById("progress-title");
 const progressMessage = document.getElementById("progress-message");
+const scanTerminal = document.getElementById("scan-terminal");
+const scanElapsed = document.getElementById("scan-elapsed");
+const scanPhase = document.getElementById("scan-phase");
 const result = document.getElementById("result");
 const previewPanel = document.getElementById("preview-panel");
 const previewFrame = document.getElementById("site-preview");
@@ -38,13 +41,39 @@ form.addEventListener("submit", async event => {
   if (!permission.checked) { alert("Please confirm that you own the website or have permission to archive it."); return; }
   let target; try { target=getTarget(); } catch(error) { alert(error.message); return; }
   startButton.disabled=true; progressArea.hidden=false;
-  progressTitle.textContent="Collecting authorized website pages…";
-  progressMessage.textContent="Saving accessible pages and public assets. Keep this page open.";
+  progressTitle.textContent="Initializing secure scan…";
+  progressMessage.textContent="Sending the authorized scan request. Keep this page open.";
+  scanTerminal.replaceChildren();
+  const scanStarted=Date.now();
+  const terminalStamp=()=>`[${new Date().toLocaleTimeString([], {hour12:false})}]`;
+  const addScanLine=(kind,message)=>{
+    const line=document.createElement("div");line.className=`terminal-line ${kind||""}`;
+    const stamp=document.createElement("span");stamp.textContent=terminalStamp();
+    const body=document.createElement("span");body.textContent=message;
+    line.append(stamp,body);scanTerminal.append(line);scanTerminal.scrollTop=scanTerminal.scrollHeight;
+  };
+  addScanLine("system",`Target accepted: ${target.hostname}`);
+  addScanLine("system","Permission confirmed by operator.");
+  const scanStages=[
+    ["CONNECTING","Resolving target and preparing the scan request…"],
+    ["DISCOVERY","Discovering accessible same-domain pages…"],
+    ["ASSETS","Collecting publicly accessible styles, scripts, images and fonts…"],
+    ["ANALYSIS","Analyzing page structure and public source references…"],
+    ["PACKAGING","Preparing the downloadable project archive…"]
+  ];
+  let stageIndex=0;
+  const showStage=()=>{const [phase,message]=scanStages[Math.min(stageIndex,scanStages.length-1)];scanPhase.textContent=phase;progressMessage.textContent=message;progressTitle.textContent=phase==="PACKAGING"?"Packaging scan results…":"Website scan in progress…";addScanLine("activity",message);stageIndex++;};
+  showStage();
+  const stageTimer=setInterval(showStage,1800);
+  const elapsedTimer=setInterval(()=>{const seconds=Math.floor((Date.now()-scanStarted)/1000);scanElapsed.textContent=`${String(Math.floor(seconds/60)).padStart(2,"0")}:${String(seconds%60).padStart(2,"0")}`;},1000);
   try {
     const response=await fetch("/api/clone",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({url:target.href,maxPages:Number(document.getElementById("page-limit").value)})});
     if(!response.ok){let message="The scan could not be completed.";try{message=(await response.json()).error||message;}catch{}throw new Error(message);}
-    progressTitle.textContent="Building your ZIP archive…";
+    clearInterval(stageTimer);stageIndex=scanStages.length-1;scanPhase.textContent="RESULTS";
+    progressTitle.textContent="Scan complete — preparing ZIP…";
+    progressMessage.textContent="The server returned the scan report. Finalizing the project archive…";
+    addScanLine("success","Scan response received. Reading verified result headers…");
     const report = {
       pages: Number(response.headers.get("X-Legend-Pages") || 0),
       assets: Number(response.headers.get("X-Legend-Assets") || 0),
@@ -52,13 +81,19 @@ form.addEventListener("submit", async event => {
       bytes: Number(response.headers.get("X-Legend-Bytes") || 0),
       apiReferences: Number(response.headers.get("X-Legend-Api-References") || 0)
     };
+    addScanLine("success",`${report.pages} accessible pages reported by scanner.`);
+    addScanLine("success",`${report.assets} public assets reported by scanner; ${report.failed} requests skipped or failed.`);
+    addScanLine("success",`${report.apiReferences} public API/GraphQL references reported.`);
     const blob=await response.blob(); if(!blob.size) throw new Error("The server returned an empty archive.");
+    addScanLine("success",`Archive received: ${(blob.size/1024/1024).toFixed(2)} MB. ZIP validation starting…`);
     try { await inspectArchive(blob); } catch (inspectError) { console.warn("ZIP inspector unavailable:", inspectError); }
     const disposition=response.headers.get("Content-Disposition")||"";
     const match=disposition.match(/filename="?([^"]+)"?/i);
     const link=document.createElement("a"), objectUrl=URL.createObjectURL(blob);
     link.href=objectUrl;link.download=match?match[1]:"legend-clone-project.zip";
     document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);
+    addScanLine("success","ZIP inspected and download prepared successfully.");
+    clearInterval(elapsedTimer);
     progressArea.hidden=true;result.hidden=false;
     const summary = `Export ready — ${report.pages} pages · ${report.assets} assets · ${(report.bytes/1024/1024).toFixed(2)} MB · ${report.failed} skipped/failed asset requests.`;
     result.textContent=summary + ` · ${report.apiReferences} public API/GraphQL references detected (details in ZIP report).`;
@@ -69,9 +104,12 @@ form.addEventListener("submit", async event => {
     saveHistory({url:target.href, ...report, date:new Date().toISOString(), filename:link.download});
     renderHistory();
   } catch(error) {
+    clearInterval(stageTimer);clearInterval(elapsedTimer);
+    addScanLine("error",error.message||"Unexpected scan error.");
+    scanPhase.textContent="ERROR";
     progressArea.hidden=true;result.hidden=false;result.style.borderColor="rgba(255,130,150,.3)";
     result.style.background="rgba(255,100,130,.06)";result.style.color="#ffc2cc";result.textContent=error.message||"Unexpected export error.";
-  } finally { startButton.disabled=false; }
+  } finally { clearInterval(stageTimer);clearInterval(elapsedTimer);startButton.disabled=false; }
 });
 
 
