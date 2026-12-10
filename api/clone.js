@@ -207,7 +207,7 @@ module.exports=async function handler(req,res){
       zip.file(pageFile,$.html());
     }
     if(!Object.keys(zip.files).length)return res.status(422).json({error:"No accessible HTML pages were found. Check the URL and public access."});
-    const readme=`LEGEND CLONE STUDIO V3 — CREATED BY MA LEGEND
+    const readme=`LEGEND CLONE STUDIO V5 — ULTIMATE EDITION — CREATED BY MA LEGEND
 
 Source: ${start.href}
 HTML pages saved: ${Object.keys(zip.files).filter(x=>x.endsWith(".html")).length}
@@ -244,6 +244,22 @@ Use only sites you own or have explicit permission to reproduce. Respect copyrig
         "Private server routes, hidden backend code, secrets, and authenticated APIs cannot be recovered from a public URL.",
         "Some references may be incomplete, dynamic, deprecated, or false positives."
       ]
+    }, null, 2));
+    const htmlFiles = Object.keys(zip.files).filter(name => name.endsWith(".html"));
+    const assetFiles = Object.keys(zip.files).filter(name => !name.endsWith(".html") && name !== "README.txt" && !name.endsWith(".json"));
+    zip.file("CLONE-MANIFEST.json", JSON.stringify({
+      product: "LEGEND CLONE STUDIO V5",
+      creator: "MA LEGEND",
+      source: start.href,
+      generatedAt: new Date().toISOString(),
+      scope: "same-domain accessible public pages",
+      pageCount: htmlFiles.length,
+      assetCount,
+      failedAssetRequests: failedAssets,
+      apiReferencesDetected: apiFindings.size,
+      pages: htmlFiles,
+      assets: assetFiles,
+      limitations: ["Static reconstruction only; server-side behavior and private content are not copied.", "Some dynamic pages and third-party resources may need manual reconstruction.", "Use only websites you own or are authorized to archive."]
     }, null, 2));
     const output=await zip.generateAsync({type:"nodebuffer",compression:"DEFLATE",compressionOptions:{level:5}});
     const filename=`legend-clone-${start.hostname.replace(/[^a-z0-9.-]/gi,"-")}.zip`;
