@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d1c">
+  <title>LEGEND CLONE STUDIO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">L</span><span>LEGEND<span class="brand-light"> STUDIO</span><small>WEB RECONSTRUCTION</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-scroll="workspace"><span>⌘</span> New project</button>
+      <button class="nav-item" data-scroll="how"><span>▦</span> How it works</button>
+      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 1.0 · Mobile friendly</small></div>
+      <div class="sidebar-footer">BUILT FOR CREATORS<br><b>LEGEND MOD</b></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Workspace <span>/</span> <b>New project</b></div>
+        <div class="top-status"><span class="live-dot"></span> READY</div>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow"><span></span> WEBSITE RECONSTRUCTION WORKSPACE</div>
+        <h1>Rebuild the web.<br><em>Your way.</em></h1>
+        <p class="hero-copy">Analyze a website you own or are authorized to reproduce. Collect accessible pages and assets, then export an editable starter project.</p>
+      </section>
+
+      <section class="workspace-card" id="workspace">
+        <div class="card-heading">
+          <div><div class="step-label">01 / SOURCE</div><h2>Create a project</h2></div>
+          <div class="secure-pill">⌑ Permission-first</div>
+        </div>
+        <form id="clone-form">
+          <label for="site-url">WEBSITE ADDRESS</label>
+          <div class="url-field"><span>↗</span><input id="site-url" type="url" placeholder="https://your-website.com" required autocomplete="url"><button type="button" id="clear-url" aria-label="Clear URL">×</button></div>
+          <div class="options-grid">
+            <div class="option-box">
+              <label for="page-limit">PAGE LIMIT</label>
+              <select id="page-limit"><option value="5">Up to 5 pages</option><option value="8" selected>Up to 8 pages</option><option value="12">Up to 12 pages</option></select>
+            </div>
+            <div class="option-box">
+              <label>CRAWL SCOPE</label>
+              <div class="scope-value">Same website domain</div>
+            </div>
+          </div>
+          <label class="consent"><input type="checkbox" id="permission"><span>I own this website or have explicit permission to archive and reproduce its accessible content. I will not use this tool to copy private areas, bypass access controls, or impersonate another service.</span></label>
+          <button class="primary-button" id="start-button" type="submit"><span>Analyze & export project</span><b>↗</b></button>
+          <p class="micro-copy">Only public pages on the supplied domain are considered. Login-protected content and access controls are never bypassed.</p>
+        </form>
+        <div class="progress-area" id="progress-area" hidden>
+          <div class="progress-top"><b id="progress-title">Preparing your project…</b><span class="spinner"></span></div>
+          <div class="progress-track"><span></span></div>
+          <p id="progress-message">This can take a little while. Keep this page open.</p>
+        </div>
+        <div class="result" id="result" hidden></div>
+      </section>
+
+      <section class="feature-grid" id="how">
+        <article class="feature"><div class="feature-icon blue">⌕</div><h3>Page discovery</h3><p>Finds same-domain links from accessible pages within your selected page limit.</p></article>
+        <article class="feature"><div class="feature-icon violet">▧</div><h3>Asset collection</h3><p>Copies supported same-domain images, stylesheets, scripts and common assets.</p></article>
+        <article class="feature"><div class="feature-icon cyan">⌘</div><h3>Editable export</h3><p>Packages the collected files into a ZIP you can inspect and continue editing.</p></article>
+      </section>
+
+      <section class="notice"><b>Good to know</b><p>This is a lightweight static-site archiver, not a pixel-perfect copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
+      <footer>LEGEND CLONE STUDIO <span>·</span> A LEGEND MOD project</footer>
+    </main>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
