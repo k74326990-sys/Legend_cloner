@@ -22,9 +22,13 @@
       <button class="nav-item" data-scroll="intelligence-panel"><span>⌁</span> API Tools</button>
       <button class="nav-item" data-scroll="history-panel"><span>▤</span> Projects</button>
       <button class="nav-item" data-scroll="inspector-panel"><span>⌕</span> Inspector</button>
+      <button class="nav-item" data-scroll="reconstruction-lab"><span>▣</span> Preview Lab</button>
+      <button class="nav-item" data-scroll="quality-lab"><span>✓</span> Quality & SEO</button>
+      <button class="nav-item" data-scroll="editor-lab"><span>⌘</span> Code Editor</button>
+      <button class="nav-item" data-scroll="deployment-lab"><span>↗</span> Deployment</button>
       <button class="nav-item" data-scroll="command-center"><span>⌘</span> Command Center</button>
       <button class="nav-item" data-scroll="settings-panel"><span>⚙</span> Settings</button>
-      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 5.0 · Ultimate Command Center</small></div>
+      <div class="side-note"><span class="live-dot"></span> SYSTEM READY <small>Version 7.0 · God Mode Edition</small></div>
       <div class="sidebar-footer">BUILT FOR CREATORS<br><b>LEGEND MOD</b></div>
     </aside>
 
@@ -78,6 +82,7 @@
             <div class="terminal-line system"><span>[SYSTEM]</span> Secure scan session initialized.</div>
           </div>
           <div class="scan-progress-meta"><span id="progress-message">Waiting for scan engine…</span><b id="scan-phase">CONNECTING</b></div>
+          <div class="scan-controls"><button class="secondary-button" id="cancel-scan" type="button" disabled>Cancel scan</button><span class="micro-copy">Cancelling stops this browser request; a serverless task may finish in the background.</span></div>
           <div class="progress-track"><span></span></div>
           <p class="scan-footnote">Live activity messages are shown here. Detected file totals are reported from the completed scan response.</p>
         </div>
@@ -114,14 +119,46 @@
         <div class="inspector-grid"><div class="file-list" id="file-list"><p class="empty-history">Run a scan or open a ZIP to inspect files.</p></div><pre class="source-view" id="source-view">Your selected file's source will appear here.</pre></div>
         <div class="inspector-meta" id="inspector-meta">No archive loaded.</div>
       </section>
+      <section class="history-card v7-lab" id="reconstruction-lab">
+        <div class="history-heading"><div><div class="step-label">06 / RECONSTRUCTION WORKSPACE</div><h2>Original vs Clone · Device Lab</h2></div><span class="secure-pill">Local archive preview</span></div>
+        <p class="history-note">Open a ZIP in Clone Explorer first. This lab renders a selected exported HTML page in an isolated preview and compares it with the original public page. Complex scripts, server routes and some remote assets may still need manual work.</p>
+        <div class="lab-toolbar"><select id="lab-page-select" aria-label="Choose reconstructed page"><option value="">Load a ZIP to choose a page</option></select><select id="device-size" aria-label="Preview size"><option value="mobile">Mobile · 390px</option><option value="tablet">Tablet · 768px</option><option value="desktop" selected>Desktop · 100%</option></select><button class="secondary-button" id="refresh-local-preview" type="button">Refresh clone preview</button></div>
+        <div class="compare-grid"><article class="compare-pane"><div class="compare-title">ORIGINAL WEBSITE <span>LIVE SOURCE</span></div><iframe id="original-compare" title="Original website comparison" loading="lazy" referrerpolicy="no-referrer"></iframe></article><article class="compare-pane"><div class="compare-title">RECONSTRUCTED COPY <span>LOCAL ZIP</span></div><iframe id="clone-compare" title="Reconstructed website preview" sandbox="allow-scripts" loading="lazy"></iframe></article></div>
+        <p class="micro-copy" id="preview-lab-status">Open an exported ZIP and select an HTML page to start local preview.</p>
+      </section>
+
+      <section class="history-card v7-lab" id="quality-lab">
+        <div class="history-heading"><div><div class="step-label">07 / QUALITY ASSURANCE</div><h2>Quality & SEO Scanner</h2></div><span class="secure-pill">Offline ZIP audit</span></div>
+        <p class="history-note">Checks the contents of the ZIP locally in your browser. It does not send your project files to a third-party service.</p>
+        <div class="lab-toolbar"><button class="primary-button" id="run-quality-scan" type="button">Run quality scan ↗</button><button class="secondary-button" id="download-quality-report" type="button" disabled>Download report JSON</button></div>
+        <div class="quality-metrics" id="quality-metrics"><div class="quality-metric"><b id="qa-pages">—</b><span>HTML pages</span></div><div class="quality-metric"><b id="qa-issues">—</b><span>Issues found</span></div><div class="quality-metric"><b id="qa-warnings">—</b><span>Warnings</span></div><div class="quality-metric"><b id="qa-score">—</b><span>Checklist score</span></div></div>
+        <div class="quality-results" id="quality-results"><p class="empty-history">Run a scan after loading a ZIP.</p></div>
+      </section>
+
+      <section class="history-card v7-lab" id="editor-lab">
+        <div class="history-heading"><div><div class="step-label">08 / SOURCE WORKBENCH</div><h2>Code Editor & Helper</h2></div><span class="secure-pill">Edits stay local</span></div>
+        <p class="history-note">Choose an HTML/CSS/JS file from the loaded ZIP, edit its source, and export a new ZIP. The helper gives rule-based suggestions; it is not a cloud AI model.</p>
+        <div class="lab-toolbar editor-toolbar"><select id="editor-file-select" aria-label="Choose file to edit"><option value="">Load a ZIP to choose a file</option></select><button class="secondary-button" id="load-editor-file" type="button">Load file</button><button class="secondary-button" id="save-editor-file" type="button">Save in ZIP</button><button class="primary-button" id="download-edited-zip" type="button">Export edited ZIP ↗</button></div>
+        <textarea id="code-editor" class="code-editor" spellcheck="false" placeholder="Select an HTML, CSS or JavaScript file, then tap Load file…"></textarea>
+        <div class="helper-row"><button class="secondary-button" id="analyze-code" type="button">Analyze selected code</button><span id="editor-status" class="micro-copy">No file selected.</span></div>
+        <div class="quality-results" id="code-suggestions"><p class="empty-history">Code suggestions will appear here.</p></div>
+      </section>
+
+      <section class="history-card v7-lab" id="deployment-lab">
+        <div class="history-heading"><div><div class="step-label">10 / RELEASE WORKFLOW</div><h2>Deployment Center</h2></div><span class="secure-pill">Vercel-ready workflow</span></div>
+        <p class="history-note">The studio prepares a static project ZIP. Deployment requires your own hosting account authorization; this panel does not claim to deploy without a connected provider.</p>
+        <ol class="deploy-steps"><li><b>Export</b><span>Use the edited ZIP export after checking the preview and quality report.</span></li><li><b>Extract</b><span>Unzip the project and confirm package.json, api/, index.html and vercel.json are present.</span></li><li><b>Upload to GitHub</b><span>Push the extracted project to a repository you control.</span></li><li><b>Deploy with Vercel</b><span>Import that repository in Vercel, review build settings and environment variables, then deploy.</span></li><li><b>Verify</b><span>Test routes, assets, mobile layout and forms after deployment.</span></li></ol>
+        <button class="secondary-button" type="button" id="copy-deploy-checklist">Copy deployment checklist</button>
+      </section>
+
       <section class="history-card command-center" id="command-center">
-        <div class="history-heading"><div><div class="step-label">05 / MA LEGEND CONTROL ROOM</div><h2>Ultimate Command Center</h2></div><span class="secure-pill">Local dashboard</span></div>
+        <div class="history-heading"><div><div class="step-label">09 / MA LEGEND CONTROL ROOM</div><h2>Ultimate Command Center</h2></div><span class="secure-pill">Local dashboard</span></div>
         <p class="history-note">A unified overview of projects and scan activity saved in this browser. These are device-local metrics, not live server or Vercel health monitoring.</p>
         <div class="command-metrics">
           <article class="command-metric"><span>PROJECTS IN HISTORY</span><strong id="cc-projects">0</strong><small>Saved on this device</small></article>
           <article class="command-metric"><span>SUCCESSFUL EXPORTS</span><strong id="cc-success">0</strong><small>Recorded exports</small></article>
           <article class="command-metric"><span>LAST ACTIVITY</span><strong id="cc-last">—</strong><small>From local history</small></article>
-          <article class="command-metric"><span>STUDIO VERSION</span><strong>V5</strong><small>Ultimate Edition</small></article>
+          <article class="command-metric"><span>STUDIO VERSION</span><strong>V7</strong><small>Ultimate Edition</small></article>
         </div>
         <div class="command-actions"><button class="secondary-button" type="button" data-scroll="workspace">＋ New project</button><button class="secondary-button" type="button" data-scroll="history-panel">View project history</button><button class="secondary-button" type="button" data-scroll="inspector-panel">Open ZIP inspector</button><button class="secondary-button" type="button" data-scroll="intelligence-panel">Site intelligence</button></div>
         <div class="command-log"><b>Activity overview</b><div id="cc-activity" class="history-list"><p class="empty-history">No local activity yet.</p></div></div>
@@ -130,7 +167,8 @@
       <section class="history-card" id="settings-panel">
         <div class="history-heading"><div><div class="step-label">04 / PREFERENCES</div><h2>Studio settings</h2></div><span class="secure-pill">This device only</span></div>
         <div class="settings-grid"><label><input type="checkbox" id="setting-motion" checked> Enable interface motion</label><label><input type="checkbox" id="setting-compact"> Compact dashboard spacing</label><label><input type="checkbox" id="setting-confirm" checked> Confirm before clearing history</label></div>
-        <p class="history-note">Preferences and recent scan metadata stay in this browser. This is a local preferences panel, not a server-authenticated multi-user admin system.</p>
+        <div class="lab-toolbar"><button class="secondary-button" type="button" id="backup-local-data">Export local backup</button><label class="secondary-button file-picker" for="restore-local-data">Restore local backup</label><input id="restore-local-data" type="file" accept="application/json,.json" hidden></div>
+        <p class="history-note">Preferences and recent scan metadata stay in this browser. Export a backup before clearing browser data or changing devices. This is a local preferences panel, not a server-authenticated multi-user admin system.</p>
       </section>
       <section class="notice"><b>Protection & limitations</b><p>V3 blocks attempts to archive the studio's own deployment hostname, supports an optional protected-domain list, and adds a basic per-instance rate limit. This raises the barrier against casual misuse but cannot stop someone from copying public frontend files with other tools. Never put secret keys in browser code. This is a static reconstruction tool, not a pixel-perfect or full backend copier. JavaScript-rendered pages, server-side features, forms, logins, databases, external assets and complex CSS references may need manual reconstruction. Always respect copyright, licenses, privacy and the site owner's permission.</p></section>
       <footer>LEGEND CLONE STUDIO <span>·</span> CREATED BY MA LEGEND</footer>
